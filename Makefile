@@ -1,8 +1,6 @@
-# Simple Makefile for ls-v1.0.0
-
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c11
-SRC = src/ls-v1.0.0.c
+CFLAGS = -Wall -Wextra 
+SRC = src/ls-v1.1.0.c
 OUT = bin/ls
 
 $(OUT): $(SRC)
