@@ -1,10 +1,12 @@
+# Makefile for ls-v1.3.0 (Feature-4: Horizontal Column Display)
 CC = gcc
 CFLAGS = -Wall -Wextra -g
-SRC = src/ls-v1.2.0.c
+
+SRC = src/ls-v1.3.0.c
 OBJ_DIR = obj
 BIN_DIR = bin
 TARGET = $(BIN_DIR)/ls
-OBJ = $(OBJ_DIR)/ls-v1.2.0.o
+OBJ = $(OBJ_DIR)/ls-v1.3.0.o
 
 all: $(TARGET)
 
@@ -18,7 +20,6 @@ $(OBJ_DIR)/%.o: src/%.c
 
 run: $(TARGET)
 	./$(TARGET)
-
 
 clean:
 	rm -rf $(OBJ_DIR) $(BIN_DIR)

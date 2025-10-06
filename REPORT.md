@@ -74,7 +74,7 @@ char permission[10] = "---------";
         if ((mode & 0001000) == 0001000)
             permission[8] = 'T';  // Sticky only
     }
-
+```c
 
 ## Feature 3: Columnar Display and Terminal Width Detection
 
@@ -113,4 +113,56 @@ On narrow terminals, filenames could wrap improperly.
 On wide terminals, screen space would be underutilized.
 
 Overall, the display would look inconsistent and less professional.
+
+# Feature 4 Report: Column Display Implementation
+
+## 1. Comparison of Implementation Complexity
+
+In this feature, two display layouts were considered:
+
+- **Down then Across (Vertical Filling)** – Used in the **default display** (`ls` without options)
+- **Across (Horizontal Filling)** – Used in the **`-x`** option
+
+### Vertical (Down then Across)
+The **vertical filling** approach requires **more pre-calculation** because each column is filled **top to bottom** before moving to the next. To correctly determine the file to print at each position, the program needs to compute both:
+- The **number of columns**, based on terminal width and column width.
+- The **number of rows**, using ceiling division to ensure all files are displayed.
+
+Then, during printing, the index of each file is calculated as:
+
+index = row + column * total_rows
+This calculation ensures proper mapping between 2D positions (rows and columns) and the 1D array of filenames. Therefore, **vertical printing requires more computation** to determine both layout dimensions and indexing positions.
+
+### Horizontal (Across)
+In contrast, the **horizontal filling** (`-x` mode) prints items **left to right** across each line, wrapping when the terminal width is exceeded. This logic is simpler because:
+- Only the **maximum filename length** and **terminal width** are needed.
+- The program simply tracks the **current line width** and starts a new line when the next column would overflow.
+
+Thus, **horizontal printing is less complex**, as it does not need to compute total rows, columns, or use index mapping.
+
+---
+
+## 2. Strategy for Managing Display Modes
+
+The program supports three modes:
+- `ls` (default): **Vertical column display** (down-then-across)
+- `ls -l`: **Long listing format**
+- `ls -x`: **Horizontal column display**
+
+### Mode Selection Strategy
+The `main()` function examines the **first command-line argument** to determine the desired mode:
+
+```c
+if (argc == 1) {
+    do_ls(".");
+} 
+else if (strcmp(argv[1], "-l") == 0) {
+    do_l_ls(...);
+} 
+else if (strcmp(argv[1], "-x") == 0) {
+    do_x_ls(...);
+} 
+else {
+    do_ls(...);
+}
 
