@@ -2,11 +2,11 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -g
 
-SRC = src/ls-v1.3.0.c
+SRC = src/ls-v1.4.0.c
 OBJ_DIR = obj
 BIN_DIR = bin
 TARGET = $(BIN_DIR)/ls
-OBJ = $(OBJ_DIR)/ls-v1.3.0.o
+OBJ = $(OBJ_DIR)/ls-v1.4.0.o
 
 all: $(TARGET)
 
