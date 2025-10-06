@@ -218,3 +218,62 @@ It passes raw pointers (void *) to each element.
 The function must cast these back to the correct type (e.g., char **).
 
 const ensures elements are not modified during comparison.
+
+### Feature-5 ls-v1.5.0 Colorized Output based on file type
+Q1. How do ANSI escape codes work to produce color in a standard Linux terminal?
+
+ANSI escape codes are special sequences of characters that control text formatting in terminal emulators. When the terminal encounters these sequences, it interprets them as commands rather than text, allowing you to modify styles such as color, boldness, underlining, or background color.
+
+Each escape sequence begins with the Escape character \033 (octal) or \x1B (hex), followed by [ and one or more parameters ending with a letter (known as a command). For example:
+```
+\033[<code>m
+```
+Here, <code> represents a color or style value.
+
+Common color codes:
+
+30 – Black
+
+31 – Red
+
+32 – Green
+
+33 – Yellow
+
+34 – Blue
+
+35 – Magenta
+
+36 – Cyan
+
+37 – White
+
+0 – Reset to default
+
+To print text in green, use:
+
+```c
+printf("\033[32mThis text will appear in green\033[0m\n");
+```
+\033[32m → Switches the text color to green
+
+\033[0m → Resets the color back to the terminal’s default
+
+Checking Executable Permission Bits in st_mode
+
+The st_mode field in the struct stat (obtained via stat() or lstat()) contains permission bits that indicate who can read, write, or execute a file. To determine whether a file is executable, you examine specific execute bits in st_mode:
+
+Permission	Octal Mask	Description
+Owner Execute	0100 (S_IXUSR)	File is executable by the owner
+Group Execute	0010 (S_IXGRP)	File is executable by the group
+Others Execute	0001 (S_IXOTH)	File is executable by others
+
+In C, you can check these bits using bitwise AND operations:
+
+```c
+if ((mode & 0100) || (mode & 0010) || (mode & 0001)) {
+    // File is executable by owner, group, or others
+}
+```
+
+If any of these bits are set, the file has execute permission for at least one class of users and can be colorized accordingly (e.g., printed in green).
