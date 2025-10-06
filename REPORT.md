@@ -76,3 +76,41 @@ char permission[10] = "---------";
     }
 
 
+## Feature 3: Columnar Display and Terminal Width Detection
+
+###  1. Logic for "Down Then Across" Columnar Format
+
+In this feature, filenames are displayed in a **down-then-across** order, similar to how the real `ls` command prints them.  
+
+A **simple single loop** (e.g., `for (i = 0; i < count; i++)`) is not sufficient because it prints filenames **row by row**, resulting in a **left-to-right** arrangement — not the column-wise layout expected in `ls`.
+
+To achieve **down-then-across** printing:
+1. We first determine the **number of rows** and **columns** based on the terminal width and the longest filename.
+2. We then use **nested loops**:
+   - The **outer loop** iterates over rows (`r`)
+   - The **inner loop** iterates over columns (`c`)
+3. Each element’s index is calculated as:
+   ```c
+   idx = r + c * rows;
+
+### 2. Purpose of ioctl System Call
+
+The ioctl system call (short for I/O control) is used here with the TIOCGWINSZ request code to query the terminal’s current size (number of columns).
+It fills a struct winsize structure with terminal dimensions.
+
+struct winsize w;
+ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+int terminal_width = w.ws_col
+;
+#### Limitation Without ioctl
+
+If we used only a fixed fallback width (like 80 columns):
+
+Output would not adapt to resized terminal windows.
+
+On narrow terminals, filenames could wrap improperly.
+
+On wide terminals, screen space would be underutilized.
+
+Overall, the display would look inconsistent and less professional.
+

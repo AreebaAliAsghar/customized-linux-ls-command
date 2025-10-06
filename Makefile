@@ -1,13 +1,27 @@
 CC = gcc
-CFLAGS = -Wall -Wextra 
-SRC = src/ls-v1.1.0.c
-OUT = bin/ls
+CFLAGS = -Wall -Wextra -g
+SRC = src/ls-v1.2.0.c
+OBJ_DIR = obj
+BIN_DIR = bin
+TARGET = $(BIN_DIR)/ls
+OBJ = $(OBJ_DIR)/ls-v1.2.0.o
 
-$(OUT): $(SRC)
-	@mkdir -p bin
-	$(CC) $(CFLAGS) $(SRC) -o $(OUT)
+all: $(TARGET)
 
-.PHONY: clean
+$(TARGET): $(OBJ)
+	@mkdir -p $(BIN_DIR)
+	$(CC) $(CFLAGS) -o $(TARGET) $(OBJ)
+
+$(OBJ_DIR)/%.o: src/%.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+run: $(TARGET)
+	./$(TARGET)
+
+
 clean:
-	rm -f $(OUT)
+	rm -rf $(OBJ_DIR) $(BIN_DIR)
+
+.PHONY: all run clean
 
