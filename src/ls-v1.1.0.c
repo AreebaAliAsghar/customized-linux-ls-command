@@ -48,6 +48,7 @@ void get_file_mode(mode_t mode){
 	else if ((mode & 0170000) == 0020000) printf("c"); // Character file
 	else if ((mode & 0170000) == 0120000) printf("l");// Symbolic link (soft link)
 	else if ((mode & 0170000) == 0140000) printf("s"); // Socket file
+	else if ((mode & 0170000) == 0010000) printf("p"); // FIFO
 }
 
 void get_file_permissions(mode_t mode) {
