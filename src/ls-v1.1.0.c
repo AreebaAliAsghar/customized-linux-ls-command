@@ -10,6 +10,18 @@
 #include <time.h>       // ctime(), time_t
 #include <string.h>     // strcmp(), strcspn(), snprintf()
 
+void padding(const char *sr, int l, const char s) {
+    int len = strlen(sr);
+    int pad = l - len;
+    if (pad < 0) pad = 0; // avoid negative padding
+    if (s == 'S') {
+        printf("%s", sr);  // print string
+        for (int i = 0; i < pad; i++) printf(" ");  // trailing spaces
+    } else {
+        for (int i = 0; i < pad; i++) printf(" ");  // leading spaces
+        printf("%s", sr);
+    }
+}
 
 void uid_to_name(uid_t uid){ 
 	struct passwd *pwd = getpwuid(uid);     
@@ -114,45 +126,66 @@ void convert_time(time_t mtime) {
 }
 
 
-void do_l_ls(const char *dir){
+void do_l_ls(const char *dir) {
     DIR* dp = opendir(dir);
     struct dirent *entry;
-    struct stat info; // not pointer
+    struct stat info;
 
-    if (dp == NULL){
+    if (dp == NULL) {
         fprintf(stderr, "Can't open directory %s: ", dir);
         perror("");
         return;
-    } else {
+    } 
+    else {
         errno = 0;
-		// Calculating block size and max_size of file
-		long total_blocks = 0;
-		int max_size_width = 0;
-		while((entry = readdir(dp)) != NULL){
-			
-			if (entry->d_name[0] == '.') continue;
-			
-			char fullpath[1024];
-			snprintf(fullpath, sizeof(fullpath), "%s/%s", dir, entry->d_name);
-			if (lstat(fullpath, &info) == -1) {
+        // compute total blocks and max field widths
+        long total_blocks = 0;
+        int max_size_width = 0;
+        int max_user_width = 0;
+        int max_group_width = 0;
+        while ((entry = readdir(dp)) != NULL) {
+            if (entry->d_name[0] == '.') continue;
+            char fullpath[1024];
+            snprintf(fullpath, sizeof(fullpath), "%s/%s", dir, entry->d_name);
+            if (lstat(fullpath, &info) == -1) {
                 perror("lstat");
                 continue;
             }
-			
-			total_blocks += info.st_blocks;
-			int size_width = snprintf(NULL, 0, "%ld", (long)info.st_size);
-			if (size_width > max_size_width) max_size_width = size_width;
-		}
-		
-		printf("total %ld\n",total_blocks/2);
-		rewinddir(dp);
-        while((entry = readdir(dp)) != NULL){
-			
+            total_blocks += info.st_blocks;
+            int size_width = snprintf(NULL, 0, "%ld", (long)info.st_size);
+            if (size_width > max_size_width) {
+                max_size_width = size_width;
+            }
+
+            struct passwd *pwd = getpwuid(info.st_uid);
+            int user_len;
+            if (pwd != NULL) {
+                user_len = strlen(pwd->pw_name);
+            } else {
+                user_len = snprintf(NULL, 0, "%d", info.st_uid);
+            }
+            if (user_len > max_user_width) {
+                max_user_width = user_len;
+            }
+            struct group *grp = getgrgid(info.st_gid);
+            int group_len;
+            if (grp != NULL) {
+                group_len = strlen(grp->gr_name);
+            } else {
+                group_len = snprintf(NULL, 0, "%d", info.st_gid);
+            }
+            if (group_len > max_group_width) {
+                max_group_width = group_len;
+            }
+        }
+        printf("total %ld\n", total_blocks / 2);
+        rewinddir(dp);
+		// Printing
+        while ((entry = readdir(dp)) != NULL) {
             if (entry->d_name[0] == '.') continue;
 
             char fullpath[1024];
-            snprintf(fullpath, sizeof(fullpath), "%s/%s", dir, entry->d_name); //snprintf() function returns the number of characters that would have been written if size were sufficiently large, excluding the null-terminating character. If an encoding error occurs, a negative value is returned.
-
+            snprintf(fullpath, sizeof(fullpath), "%s/%s", dir, entry->d_name);
             if (lstat(fullpath, &info) == -1) {
                 perror("lstat");
                 continue;
@@ -162,18 +195,34 @@ void do_l_ls(const char *dir){
             get_file_permissions(info.st_mode);
             printf(" ");
             printf("%1ld ", (long)info.st_nlink);
-            uid_to_name(info.st_uid);
+            struct passwd *pwd = getpwuid(info.st_uid);
+            char user_buf[64];
+            if (pwd != NULL) {
+                snprintf(user_buf, sizeof(user_buf), "%s", pwd->pw_name);
+            } else {
+                snprintf(user_buf, sizeof(user_buf), "%d", info.st_uid);
+            }
+            padding(user_buf, max_user_width, 'S');
             printf(" ");
-            gid_to_name(info.st_gid);
+            struct group *grp = getgrgid(info.st_gid);
+            char group_buf[64];
+            if (grp != NULL) {
+                snprintf(group_buf, sizeof(group_buf), "%s", grp->gr_name);
+            } else {
+                snprintf(group_buf, sizeof(group_buf), "%d", info.st_gid);
+            }
+            padding(group_buf, max_group_width, 'S');
             printf(" ");
-            printf("%*ld ", max_size_width, (long)info.st_size);  // right-align size in 8-character field
+            char size_buf[32];
+            snprintf(size_buf, sizeof(size_buf), "%ld", (long)info.st_size);
+            padding(size_buf, max_size_width, 'L');
             printf(" ");
             convert_time(info.st_mtime);
             printf(" ");
             printf("%s\n", entry->d_name);
         }
     }
-    if (errno != 0){
+    if (errno != 0) {
         perror("Readdir failed.");
     }
     closedir(dp);
