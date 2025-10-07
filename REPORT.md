@@ -277,3 +277,39 @@ if ((mode & 0100) || (mode & 0010) || (mode & 0001)) {
 ```
 
 If any of these bits are set, the file has execute permission for at least one class of users and can be colorized accordingly (e.g., printed in green).
+
+### Feature-7: ls-v1.6.0 – Recursive Listing (-R Option)  
+
+Q1: In a recursive function, what is a "base case"?
+
+A base case is the condition that stops the recursion from continuing indefinitely. It defines the point where the function does not make any further recursive calls, preventing infinite loops and stack overflows.
+
+In the context of our recursive ls (-R) implementation, the base case occurs when the program encounters a directory that contains no subdirectories (or when all entries have been processed). Once a directory has no further child directories to explore, the recursion naturally terminates at that level, and control returns to the previous call.
+
+In simpler terms, the recursion stops when:
+
+```c
+if (count == 0) return; // No files or subdirectories left to explore
+```
+
+or when an entry is not a directory, or when it is . or .., which we explicitly skip to avoid looping back into the same directories.
+
+Q2: Why is it essential to construct a full path before making a recursive call?
+
+It is essential to construct the full path (e.g., "parent_dir/subdir") before making a recursive call because functions like lstat(), opendir(), and readdir() need the absolute or relative path to locate the directory correctly in the filesystem.
+
+If you simply called:
+```c
+do_ls("subdir");
+do_ls("parent_dir");
+```
+then the program would try to open "subdir" relative to the current working directory, not relative to "parent_dir".
+This would fail or produce incorrect results whenever "subdir" is not directly under the current working directory.
+
+By constructing the full path:
+
+```c
+snprintf(fullpath, sizeof(fullpath), "%s/%s", parent_dir, subdir);
+```
+we ensure the recursive call correctly references the actual location of the subdirectory inside its parent.
+
